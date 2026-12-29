@@ -5,6 +5,8 @@ public class PlayerController2D : MonoBehaviour
     public float jumpForce = 12f;
 
     private Rigidbody2D rb;
+    private Animator anim;
+    private SpriteRenderer sr;
     private float moveInput;
     private bool isGrounded = false;
     private bool isDead = false;
@@ -12,6 +14,8 @@ public class PlayerController2D : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
+        sr = GetComponent<SpriteRenderer>();
     }
 
     void Update()
@@ -19,6 +23,14 @@ public class PlayerController2D : MonoBehaviour
         if (isDead) return;
 
         moveInput = Input.GetAxisRaw("Horizontal");
+
+        if (moveInput > 0)
+            sr.flipX = false;
+        else if (moveInput < 0)
+            sr.flipX = true;
+
+        if (anim !=null)
+            anim.SetBool("isRunning", moveInput != 0);
 
         if ((Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.W) || Input.GetKeyDown(KeyCode.UpArrow)) && isGrounded)
         {
@@ -70,6 +82,8 @@ public class PlayerController2D : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
+        if (anim != null)
+            anim.SetBool("isRunning", false);
         if (GameManager2D.instance != null)
             GameManager2D.instance.LevelFailed();
     } 
