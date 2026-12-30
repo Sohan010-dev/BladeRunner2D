@@ -4,6 +4,9 @@ public class PlayerController2D : MonoBehaviour
     public float moveSpeed = 7f;
     public float jumpForce = 12f;
 
+    public AudioClip jumpSound;
+    private AudioSource audioSource;
+
     private Rigidbody2D rb;
     private Animator anim;
     private SpriteRenderer sr;
@@ -14,6 +17,7 @@ public class PlayerController2D : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+        audioSource = GetComponent<AudioSource>();
         anim = GetComponent<Animator>();
         sr = GetComponent<SpriteRenderer>();
     }
@@ -36,6 +40,9 @@ public class PlayerController2D : MonoBehaviour
         {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
             isGrounded = false;
+
+            if (audioSource != null && jumpSound != null)
+                audioSource.PlayOneShot(jumpSound);
         }
 
         if (transform.position.y < -8f)

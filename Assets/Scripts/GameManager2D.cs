@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using TMPro;
@@ -10,12 +11,19 @@ public class GameManager2D : MonoBehaviour
     public GameObject pausePanel;
     public GameObject failPanel;
 
+    public AudioClip dieSound;
+    public AudioClip restartSound;
+    public float restartDelay = 0.25f;
+
+    private AudioSource audioSource;
     private bool isPaused = false;
+    private bool isRestarting = false;
 
     void Awake()
     {
         instance = this;
         Time.timeScale = 1f;
+        audioSource = GetComponent<AudioSource>();
     }
 
     void Start()
@@ -45,6 +53,9 @@ public class GameManager2D : MonoBehaviour
 
     public void LevelFailed()
     {
+        if (audioSource != null && dieSound != null)
+            audioSource.PlayOneShot(dieSound);
+
         Time.timeScale = 0f;
         if (failPanel != null)
             failPanel.SetActive(true);
@@ -52,6 +63,19 @@ public class GameManager2D : MonoBehaviour
 
     public void RestartLevel()
     {
+        if (isRestarting) return;
+        StartCoroutine(RestartAfterSound());
+    }
+
+    IEnumerator RestartAfterSound()
+    {
+        isRestarting = true;
+
+        if (audioSource != null && restartSound !=null)
+        {
+            audioSource.PlayOneShot(restartSound);
+            yield return new WaitForSecondsRealtime(restartDelay);
+        }
         Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
