@@ -24,13 +24,14 @@ public class GameManager2D : MonoBehaviour
         instance = this;
         Time.timeScale = 1f;
         audioSource = GetComponent<AudioSource>();
+        AudioListener.volume = PlayerPrefs.GetFloat("SFXVolume", 1f);
     }
 
     void Start()
     {
         int currentBuildIndex = SceneManager.GetActiveScene().buildIndex;
         if (levelText != null)
-            levelText.text = "LEVEL " + (currentBuildIndex + 1);
+            levelText.text = "LEVEL " + currentBuildIndex;
     }
 
     void Update()
@@ -83,7 +84,15 @@ public class GameManager2D : MonoBehaviour
     public void CompleteLevel()
     {
         Time.timeScale = 1f;
-        int nextSceneIndex = SceneManager.GetActiveScene().buildIndex + 1;
+        int currentIndex = SceneManager.GetActiveScene().buildIndex;
+        int nextSceneIndex = currentIndex + 1;
+
+        int unlockedLevel = PlayerPrefs.GetInt("UnlockedLevel", 1);
+        if (nextSceneIndex > unlockedLevel)
+        {
+            PlayerPrefs.SetInt("UnlockedLevel", nextSceneIndex);
+            PlayerPrefs.Save();
+        }
 
         if (nextSceneIndex < SceneManager.sceneCountInBuildSettings)
         {
@@ -91,9 +100,14 @@ public class GameManager2D : MonoBehaviour
         }
         else
         {
-            // All levels completed: loop back to Level 1
             SceneManager.LoadScene(0);
         }
+    }
+
+    public void GoToMainMenu()
+    {
+        Time.timeScale =1f;
+        SceneManager.LoadScene(0);
     }
 }
  
