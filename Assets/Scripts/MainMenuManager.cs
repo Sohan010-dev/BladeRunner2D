@@ -9,19 +9,36 @@ public class MainMenuManager : MonoBehaviour
     public GameObject settingsPanel;
 
     public Slider volumeSlider;
-    public Button[] levelButtons; // Put LevelBtn_1, LevelBtn_2, etc. in order
+    public Slider menuMusicSlider;
+    public AudioSource menuMusicSource;
+    public Button[] levelButtons; 
 
     void Start()
     {
         Time.timeScale = 1f;
 
-        // 1. Load saved SFX volume (defaults to 1 = full volume)
         float savedVolume = PlayerPrefs.GetFloat("SFXVolume", 1f);
         AudioListener.volume = savedVolume;
         if (volumeSlider != null)
         {
             volumeSlider.value = savedVolume;
             volumeSlider.onValueChanged.AddListener(SetVolume);
+        }
+
+        float savedMenuVolume = PlayerPrefs.GetFloat("MenuMusicVolume", 1f);
+        if (menuMusicSource != null)
+        {
+            menuMusicSource.ignoreListenerVolume = true;
+            menuMusicSource.volume = savedMenuVolume;
+            menuMusicSource.loop = true;
+
+            if (!menuMusicSource.isPlaying && menuMusicSource.clip != null)
+                menuMusicSource.Play();
+        }
+        if(menuMusicSlider != null)
+        {
+            menuMusicSlider.value =savedMenuVolume;
+            menuMusicSlider.onValueChanged.AddListener(SetMenuMusicVolume);
         }
 
         // 2. Load unlocked levels (Level 1 is always unlocked by default)
@@ -51,6 +68,14 @@ public class MainMenuManager : MonoBehaviour
     {
         AudioListener.volume = value;
         PlayerPrefs.SetFloat("SFXVolume", value);
+        PlayerPrefs.Save();
+    }
+    public void SetMenuMusicVolume(float value)
+    {
+        if (menuMusicSource != null)
+            menuMusicSource.volume = value;
+
+        PlayerPrefs.SetFloat("MenuMusicVolume", value);
         PlayerPrefs.Save();
     }
 
@@ -85,6 +110,13 @@ public class MainMenuManager : MonoBehaviour
 
     public void LoadLevel(int buildIndex)
     {
+        StopMenuMusic();
         SceneManager.LoadScene(buildIndex);
+    }
+
+    private void StopMenuMusic()
+    {
+        if (menuMusicSource != null && menuMusicSource.isPlaying)
+            menuMusicSource.Stop();
     }
 }
