@@ -119,4 +119,16 @@ public class MainMenuManager : MonoBehaviour
         if (menuMusicSource != null && menuMusicSource.isPlaying)
             menuMusicSource.Stop();
     }
+
+    public void QuitGame()
+    {
+        StopMenuMusic();
+        Debug.Log("Quit button clicked!");
+
+        #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+        #else
+            Application.Quit();
+        #endif
+    }
 }
