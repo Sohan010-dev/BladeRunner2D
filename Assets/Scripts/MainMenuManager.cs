@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -10,8 +11,13 @@ public class MainMenuManager : MonoBehaviour
 
     public Slider volumeSlider;
     public Slider menuMusicSlider;
+    public Slider uiSoundSlider;
     public AudioSource menuMusicSource;
-    public Button[] levelButtons; 
+    public AudioSource uiSoundSource;
+    public AudioClip buttonClickClip;
+    public float sceneLoadDelay = 0.12f;
+    public Button[] levelButtons;
+    private bool isLoadingScene = false; 
 
     void Start()
     {
@@ -41,6 +47,18 @@ public class MainMenuManager : MonoBehaviour
             menuMusicSlider.onValueChanged.AddListener(SetMenuMusicVolume);
         }
 
+        float savedUIVolume = PlayerPrefs.GetFloat("UISoundVolume", 1f);
+        if (uiSoundSource != null)
+        {
+            uiSoundSource.ignoreListenerVolume = true;
+            uiSoundSource.volume = savedUIVolume;
+        }
+        if (uiSoundSlider != null)
+        {
+            uiSoundSlider.value = savedUIVolume;
+            uiSoundSlider.onValueChanged.AddListener(SetUISoundVolume);
+        }
+
         // 2. Load unlocked levels (Level 1 is always unlocked by default)
         int unlockedLevel = PlayerPrefs.GetInt("UnlockedLevel", 1);
 
@@ -64,18 +82,35 @@ public class MainMenuManager : MonoBehaviour
         ShowMainPanel();
     }
 
+    public void PlayButtonClick()
+    {
+        if (uiSoundSource != null && buttonClickClip != null)
+            uiSoundSource.PlayOneShot(buttonClickClip);
+    }
+
     public void SetVolume(float value)
     {
         AudioListener.volume = value;
         PlayerPrefs.SetFloat("SFXVolume", value);
         PlayerPrefs.Save();
     }
+
+
     public void SetMenuMusicVolume(float value)
     {
         if (menuMusicSource != null)
             menuMusicSource.volume = value;
 
         PlayerPrefs.SetFloat("MenuMusicVolume", value);
+        PlayerPrefs.Save();
+    }
+
+    public void SetUISoundVolume(float value)
+    {
+        if (uiSoundSource != null)
+            uiSoundSource.volume = value;
+
+        PlayerPrefs.SetFloat("UISoundVolume", value);
         PlayerPrefs.Save();
     }
 
@@ -110,6 +145,15 @@ public class MainMenuManager : MonoBehaviour
 
     public void LoadLevel(int buildIndex)
     {
+        StopMenuMusic();
+        SceneManager.LoadScene(buildIndex);
+    }
+
+    IEnumerator PlayClickAndLoadScene(int buildIndex)
+    {
+        isLoadingScene = true;
+        PlayButtonClick();
+        yield return new WaitForSecondsRealtime(sceneLoadDelay);
         StopMenuMusic();
         SceneManager.LoadScene(buildIndex);
     }
